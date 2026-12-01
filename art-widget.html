@@ -141,12 +141,13 @@
   <h1 class="rainbowheader">LATEST ART!</h1>
   <div id="widget">Loading latest art...</div>
 
-  <script>
+ <script>
     // ---------- SETTINGS ----------
     const CONFIG = {
       dataUrl: 'art.json',   // your list of art (see art.json)
       showArrows: true,      // let viewers flip back through older pieces
-      newBadgeDays: 2        // show a "New!" sticker on pieces this recent (0 = never)
+      newBadgeDays: 2,       // show a "New!" sticker on pieces this recent (0 = never)
+      galleryUrl: ''         // full address of gallery.html to show a "View in gallery" link (blank = no link)
     };
 
     // Optional backup if art.json can't load (same format as art.json).
@@ -166,6 +167,9 @@
     function formatDate(d) {
       return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     }
+
+    // Matches the link ids the gallery uses: the image filename without its extension.
+    const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
 
     function showMessage(text) {
       widget.className = '';
@@ -243,6 +247,16 @@
 
         nav.append(newer, count, older);
         widget.appendChild(nav);
+      }
+
+      if (CONFIG.galleryUrl) {
+        const more = document.createElement('a');
+        more.className = 'gallery-link';
+        more.href = CONFIG.galleryUrl.split('#')[0] + '#' + encodeURIComponent(idOf(item));
+        more.target = '_blank';
+        more.rel = 'noopener';
+        more.textContent = 'View in gallery';
+        widget.appendChild(more);
       }
     }
 
