@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latest Art Widget</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --ink: #04072c;
+      --paper: #fafdff;
+      --blue: #66b0ff;
+      --blue-dark: #587cd0;
+      --sky: #c2e6ff;
+    }
+
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--blue) var(--paper);
+    }
+
+    body {
+      margin: 0;
+      padding: 4px 12px 16px;
+      text-align: center;
+      font-family: "Jersey 10", sans-serif;
+      color: var(--ink);
+      background: transparent; /* lets your site's background show through */
+      overflow: auto;
+    }
+
+    body::-webkit-scrollbar { width: 15px; height: 15px; }
+    body::-webkit-scrollbar-track { background: var(--paper); border-radius: 4px; }
+    body::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 4px;
+      border: 2px solid var(--paper);
+    }
+    body::-webkit-scrollbar-thumb:hover { background: var(--blue-dark); }
+    body::-webkit-scrollbar-thumb:active { background: var(--sky); }
+
+    .rainbowheader {
+      margin: 0 0 8px;
+      background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: bold;
+      font-size: 45px;
+      -webkit-text-stroke: 0.1px var(--ink);
+    }
+
+    .piece {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 8px 8px 10px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+
+    .piece a.art-link { display: block; }
+
+    .piece img {
+      display: block;
+      max-width: 100%;
+      max-height: 70vh;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+
+    .badge {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      padding: 1px 9px 3px;
+      background: #ff939c;
+      color: var(--paper);
+      border: 2px solid var(--paper);
+      border-radius: 999px;
+      font-size: 22px;
+      line-height: 1.1;
+      transform: rotate(-8deg);
+    }
+
+    .title {
+      margin: 8px 0 0;
+      font-size: 28px;
+      line-height: 1.1;
+    }
+
+    .date {
+      margin: 4px 0 0;
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .nav button {
+      width: 34px;
+      height: 30px;
+      font-family: inherit;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .nav button:hover:not(:disabled) { background: var(--blue); }
+    .nav button:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+    .nav button:disabled { opacity: 0.4; cursor: default; }
+
+    .count {
+      min-width: 60px;
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+    }
+
+    .message {
+      padding: 12px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+      font-size: 22px;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="rainbowheader">LATEST ART!</h1>
+  <div id="widget">Loading latest art...</div>
+
+  <script>
+    // ---------- SETTINGS ----------
+    const CONFIG = {
+      dataUrl: 'art.json',   // your list of art (see art.json)
+      showArrows: true,      // let viewers flip back through older pieces
+      newBadgeDays: 7        // show a "New!" sticker on pieces this recent (0 = never)
+    };
+
+    // Optional backup if art.json can't load (same format as art.json).
+    const INLINE_ART = [];
+    // ------------------------------
+
+    const widget = document.getElementById('widget');
+    let pieces = [];
+    let index = 0;
+
+    // "2026-12-01" is read as a local date so it never shifts a day with time zones.
+    function parseDate(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str);
+    }
+
+    function formatDate(d) {
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function showMessage(text) {
+      widget.className = '';
+      widget.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'message';
+      box.textContent = text;
+      widget.appendChild(box);
+    }
+
+    function render() {
+      const item = pieces[index];
+      const date = parseDate(item.date);
+
+      widget.innerHTML = '';
+
+      const card = document.createElement('div');
+      card.className = 'piece';
+
+      const link = document.createElement('a');
+      link.className = 'art-link';
+      link.href = item.link || item.image;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.title = 'View full size';
+
+      const img = document.createElement('img');
+      img.src = item.image;
+      img.alt = item.alt || item.title;
+      img.onerror = () => showMessage('Couldn’t load “' + item.title + '”. Check that the image path in art.json is correct.');
+      link.appendChild(img);
+      card.appendChild(link);
+
+      const ageDays = (Date.now() - date.getTime()) / 86400000;
+      if (index === 0 && CONFIG.newBadgeDays > 0 && ageDays <= CONFIG.newBadgeDays) {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = 'New!';
+        card.appendChild(badge);
+      }
+
+      const title = document.createElement('p');
+      title.className = 'title';
+      title.textContent = item.title;
+      card.appendChild(title);
+
+      const when = document.createElement('p');
+      when.className = 'date';
+      when.textContent = 'Posted ' + formatDate(date);
+      card.appendChild(when);
+
+      widget.appendChild(card);
+
+      if (CONFIG.showArrows && pieces.length > 1) {
+        const nav = document.createElement('div');
+        nav.className = 'nav';
+
+        const newer = document.createElement('button');
+        newer.type = 'button';
+        newer.textContent = '‹';
+        newer.setAttribute('aria-label', 'Newer art');
+        newer.disabled = index === 0;
+        newer.onclick = () => { index--; render(); };
+
+        const count = document.createElement('span');
+        count.className = 'count';
+        count.textContent = (index + 1) + ' / ' + pieces.length;
+
+        const older = document.createElement('button');
+        older.type = 'button';
+        older.textContent = '›';
+        older.setAttribute('aria-label', 'Older art');
+        older.disabled = index === pieces.length - 1;
+        older.onclick = () => { index++; render(); };
+
+        nav.append(newer, count, older);
+        widget.appendChild(nav);
+      }
+    }
+
+    async function load() {
+      let data = null;
+      try {
+        const res = await fetch(CONFIG.dataUrl, { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+      } catch (err) {
+        console.error('Could not load ' + CONFIG.dataUrl + ':', err);
+        data = INLINE_ART;
+      }
+
+      if (data && !Array.isArray(data)) data = data.art;
+      if (!Array.isArray(data)) data = [];
+
+      pieces = data
+        .filter(p => p && p.image && p.title && p.date)
+        .sort((a, b) => parseDate(b.date) - parseDate(a.date));
+
+      if (!pieces.length) {
+        showMessage('No art yet. Add a piece to art.json to get started.');
+        return;
+      }
+      render();
+    }
+
+    load();
+  </script>
+</body>
+</html>

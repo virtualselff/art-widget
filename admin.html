@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Art Uploader</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --ink: #04072c;
+      --paper: #fafdff;
+      --blue: #66b0ff;
+      --blue-dark: #587cd0;
+      --sky: #c2e6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      font-family: "Space Mono", monospace;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--sky);
+    }
+
+    main { max-width: 600px; margin: 0 auto; }
+
+    h1 {
+      margin: 0 0 14px;
+      text-align: center;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 45px;
+      background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.1px var(--ink);
+    }
+
+    h2, summary {
+      margin: 0 0 10px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 28px;
+      font-weight: normal;
+    }
+
+    summary { cursor: pointer; margin: 0; }
+    details[open] summary { margin-bottom: 10px; }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 14px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+
+    label { display: block; margin: 10px 0 3px; font-weight: 700; }
+    .hint { margin: 3px 0 0; font-size: 12px; opacity: 0.75; }
+
+    input[type="text"], input[type="password"], input[type="date"] {
+      width: 100%;
+      padding: 7px 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+    }
+
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid var(--blue-dark);
+      outline-offset: 2px;
+    }
+
+    .check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+    .check input { width: 16px; height: 16px; }
+
+    button {
+      padding: 8px 16px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      color: var(--ink);
+      background: var(--blue);
+      border: 2px solid var(--blue-dark);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--sky); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button.small { padding: 2px 10px; font-size: 18px; background: var(--paper); }
+
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; min-width: 0; }
+
+    /* ---- drop zone ---- */
+    .drop {
+      position: relative;
+      display: block;
+      margin: 0;
+      padding: 28px 14px;
+      text-align: center;
+      font-weight: 400;
+      background: #fff;
+      border: 3px dashed var(--blue);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .drop.over { background: var(--sky); border-color: var(--blue-dark); }
+    .drop:focus-within { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+    .drop input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .drop .big { display: block; font-family: "Jersey 10", sans-serif; font-size: 26px; font-weight: normal; }
+
+    #status { min-height: 20px; margin-top: 12px; }
+    #status.error { color: #b3261e; font-weight: 700; }
+    #status.ok { color: #1b7a3a; font-weight: 700; }
+
+    ul { margin: 0; padding: 0; list-style: none; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 2px dashed var(--sky);
+    }
+    li:first-child { border-top: 0; }
+    li img { width: 56px; height: 56px; flex: none; object-fit: cover; border-radius: 4px; background: var(--sky); }
+    li .meta { flex: 1; min-width: 0; }
+    li .meta strong, li .meta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    li .meta span { font-size: 12px; opacity: 0.75; }
+    li .actions { display: flex; flex-direction: column; gap: 4px; }
+
+    #queue { margin-top: 12px; }
+    #queue:empty { display: none; }
+    #queue li { align-items: flex-start; }
+
+    .fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .fields input { padding: 4px 6px; font-size: 13px; }
+    .fields label { margin: 4px 0 0; font-size: 12px; }
+    .item-status { min-height: 0; font-size: 12px; }
+    .item-status.error { color: #b3261e; font-weight: 700; }
+    .item-status.ok { color: #1b7a3a; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ART UPLOADER</h1>
+
+  <details class="card" id="settings">
+    <summary>GitHub connection</summary>
+
+    <label for="repo">Repository</label>
+    <input type="text" id="repo" placeholder="yourname/art-widget" autocomplete="off">
+
+    <label for="token">Access token</label>
+    <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+    <p class="hint">
+      Create a fine-grained token at
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>:
+      pick <b>Only select repositories</b> and choose just this repo, then set <b>Contents</b> to <b>Read and write</b>.
+      The token is saved only in this browser.
+    </p>
+
+    <div class="row">
+      <div>
+        <label for="branch">Branch</label>
+        <input type="text" id="branch" value="main" autocomplete="off">
+      </div>
+      <div>
+        <label for="prefix">Widget folder</label>
+        <input type="text" id="prefix" placeholder="(repo root)" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">Widget folder is where art-widget.html lives in the repo. Leave it blank if it’s in the root.</p>
+
+    <p><button type="button" id="save-settings">Save and connect</button></p>
+  </details>
+
+  <form class="card" id="upload-form">
+    <h2>Add new art</h2>
+
+    <label class="drop" id="drop" for="file">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+      <span class="big">Drop images here</span>
+      <span>or click to choose one or more</span>
+    </label>
+
+    <ul id="queue"></ul>
+
+    <label class="check" for="optimize" style="margin-top:14px">
+      <input type="checkbox" id="optimize" checked>
+      Shrink to 1400px and save as WebP (skipped for GIFs)
+    </label>
+
+    <p><button type="submit" id="upload-btn" disabled>Upload</button></p>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <section class="card">
+    <h2>Posted art</h2>
+    <ul id="list"><li>Connect to GitHub to see your art.</li></ul>
+  </section>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // ---------- saved settings ----------
+  const store = {
+    get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  const cfg = { repo: '', token: '', branch: 'main', prefix: '' };
+
+  function loadSettings() {
+    cfg.repo = store.get('art.repo');
+    cfg.token = store.get('art.token');
+    cfg.branch = store.get('art.branch') || 'main';
+    cfg.prefix = store.get('art.prefix');
+    $('repo').value = cfg.repo;
+    $('token').value = cfg.token;
+    $('branch').value = cfg.branch;
+    $('prefix').value = cfg.prefix;
+  }
+
+  function cleanPrefix(p) {
+    p = p.trim().replace(/^\/+|\/+$/g, '');
+    return p ? p + '/' : '';
+  }
+
+  const configured = () => cfg.repo && cfg.token;
+  const jsonPath = () => cfg.prefix + 'art.json';
+
+  // ---------- status ----------
+  function setStatus(msg, kind) {
+    const el = $('status');
+    el.textContent = msg;
+    el.className = kind || '';
+  }
+
+  // ---------- GitHub API ----------
+  const encodePath = p => p.split('/').map(encodeURIComponent).join('/');
+
+  async function gh(path, method, body) {
+    const url = 'https://api.github.com/repos/' + cfg.repo + '/contents/' + encodePath(path) +
+      (method === 'GET' ? '?ref=' + encodeURIComponent(cfg.branch) : '');
+    const res = await fetch(url, {
+      method,
+      headers: {
+        'Authorization': 'Bearer ' + cfg.token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    });
+    if (res.status === 404 && method === 'GET') return null;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('GitHub rejected the token. Check that it’s correct and hasn’t expired.');
+      if (res.status === 403 || res.status === 404) throw new Error('GitHub denied access. Check the repo name and that the token has Contents: Read and write for it.');
+      if (res.status === 409) throw new Error('GitHub reported a conflict. Wait a moment and try again.');
+      if (res.status === 422) throw new Error('That file already exists. Change the title or date and try again.');
+      throw new Error(data.message || ('GitHub error ' + res.status));
+    }
+    return data;
+  }
+
+  function base64ToText(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function textToBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1]);
+      r.onerror = () => reject(new Error('Couldn’t read the image file.'));
+      r.readAsDataURL(blob);
+    });
+  }
+
+  async function readArtList() {
+    const file = await gh(jsonPath(), 'GET');
+    if (!file) return { list: [], sha: null };
+    let list = JSON.parse(base64ToText(file.content));
+    if (!Array.isArray(list)) list = Array.isArray(list.art) ? list.art : [];
+    return { list, sha: file.sha };
+  }
+
+  async function writeArtList(list, sha, message) {
+    return gh(jsonPath(), 'PUT', {
+      message,
+      content: textToBase64(JSON.stringify(list, null, 2) + '\n'),
+      branch: cfg.branch,
+      ...(sha ? { sha } : {})
+    });
+  }
+
+  // ---------- image handling ----------
+  const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+
+  async function prepareImage(file) {
+    const original = { blob: file, ext: EXT[file.type] || 'png' };
+    if (!$('optimize').checked || file.type === 'image/gif') return original;
+
+    try {
+      const bmp = await createImageBitmap(file);
+      const max = 1400;
+      const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+      if (blob && blob.type === 'image/webp' && (scale < 1 || blob.size < file.size)) {
+        return { blob, ext: 'webp' };
+      }
+    } catch (e) {
+      console.warn('Optimization skipped:', e);
+    }
+    return original;
+  }
+
+  const slugify = s => s.toLowerCase().normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'art';
+
+  function todayLocal() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  // ---------- small DOM helpers ----------
+  function textInput(value, placeholder, label, max) {
+    const i = document.createElement('input');
+    i.type = 'text';
+    i.value = value || '';
+    i.placeholder = placeholder || '';
+    i.setAttribute('aria-label', label);
+    if (max) i.maxLength = max;
+    return i;
+  }
+
+  function dateInput(value, label) {
+    const i = document.createElement('input');
+    i.type = 'date';
+    i.value = value || '';
+    i.setAttribute('aria-label', label);
+    return i;
+  }
+
+  function smallButton(text, onclick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'small';
+    b.textContent = text;
+    b.onclick = onclick;
+    return b;
+  }
+
+  // ---------- upload queue ----------
+  const queue = [];
+  let nextId = 1;
+  let uploading = false;
+
+  function addFiles(fileList) {
+    let skipped = 0;
+    Array.from(fileList).forEach(file => {
+      if (!EXT[file.type]) { skipped++; return; }
+      queue.push({
+        id: nextId++,
+        file,
+        url: URL.createObjectURL(file),
+        title: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+        date: todayLocal(),
+        alt: '',
+        msg: '',
+        msgKind: ''
+      });
+    });
+    setStatus(skipped ? skipped + ' file' + (skipped > 1 ? 's were' : ' was') + ' skipped (use PNG, JPG, WebP or GIF).' : '', skipped ? 'error' : '');
+    renderQueue();
+  }
+
+  function showItemMsg(item, msg, kind) {
+    item.msg = msg;
+    item.msgKind = kind || '';
+    if (item.statusEl) {
+      item.statusEl.textContent = msg;
+      item.statusEl.className = 'item-status ' + (kind || '');
+    }
+  }
+
+  function renderQueue() {
+    const ul = $('queue');
+    ul.innerHTML = '';
+
+    queue.forEach(item => {
+      const li = document.createElement('li');
+
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = '';
+
+      const fields = document.createElement('div');
+      fields.className = 'fields';
+
+      const title = textInput(item.title, 'Title', 'Title', 120);
+      title.oninput = () => { item.title = title.value; };
+
+      const date = dateInput(item.date, 'Date posted');
+      date.oninput = () => { item.date = date.value; };
+
+      const alt = textInput(item.alt, 'Alt text (optional)', 'Alt text', 200);
+      alt.oninput = () => { item.alt = alt.value; };
+
+      const status = document.createElement('div');
+      status.className = 'item-status ' + item.msgKind;
+      status.textContent = item.msg;
+      item.statusEl = status;
+
+      fields.append(title, date, alt, status);
+
+      const rm = smallButton('Remove', () => {
+        const idx = queue.findIndex(q => q.id === item.id);
+        if (idx > -1) { URL.revokeObjectURL(queue[idx].url); queue.splice(idx, 1); }
+        renderQueue();
+      });
+      rm.disabled = uploading;
+
+      li.append(img, fields, rm);
+      ul.appendChild(li);
+    });
+
+    const n = queue.length;
+    const btn = $('upload-btn');
+    btn.disabled = n === 0 || uploading;
+    btn.textContent = n > 1 ? 'Upload ' + n + ' images' : 'Upload';
+  }
+
+  // ---------- drag and drop ----------
+  const drop = $('drop');
+
+  $('file').onchange = e => {
+    addFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault();
+    drop.classList.add('over');
+  }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault();
+    drop.classList.remove('over');
+  }));
+  drop.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+
+  // Dropping outside the zone shouldn't make the browser open the file.
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+
+  // ---------- upload ----------
+  $('upload-form').onsubmit = async e => {
+    e.preventDefault();
+    if (uploading || !queue.length) return;
+
+    if (!configured()) {
+      $('settings').open = true;
+      setStatus('Set up the GitHub connection first.', 'error');
+      return;
+    }
+    if (queue.some(q => !q.title.trim() || !q.date)) {
+      setStatus('Give every image a title and a date.', 'error');
+      return;
+    }
+
+    uploading = true;
+    renderQueue();
+
+    const batch = queue.slice();
+    const used = new Set();
+    const added = [];
+    let failed = 0;
+
+    for (let i = 0; i < batch.length; i++) {
+      const item = batch[i];
+      const title = item.title.trim();
+      setStatus('Uploading ' + (i + 1) + ' of ' + batch.length + '...');
+      try {
+        showItemMsg(item, 'Preparing...');
+        const { blob, ext } = await prepareImage(item.file);
+
+        const base = item.date + '-' + slugify(title);
+        let name = base + '.' + ext;
+        for (let n = 2; used.has(name); n++) name = base + '-' + n + '.' + ext;
+        used.add(name);
+
+        showItemMsg(item, 'Uploading...');
+        await gh(cfg.prefix + 'art/' + name, 'PUT', {
+          message: 'Add art: ' + title,
+          content: await blobToBase64(blob),
+          branch: cfg.branch
+        });
+
+        const alt = item.alt.trim();
+        added.push({
+          item,
+          entry: { title, date: item.date, image: 'art/' + name, ...(alt ? { alt } : {}) }
+        });
+        showItemMsg(item, 'Uploaded', 'ok');
+      } catch (err) {
+        failed++;
+        showItemMsg(item, err.message, 'error');
+      }
+    }
+
+    if (added.length) {
+      try {
+        setStatus('Updating art.json...');
+        const { list, sha } = await readArtList();
+        added.forEach(a => list.push(a.entry));
+        const msg = added.length === 1 ? 'Add to art.json: ' + added[0].entry.title : 'Add ' + added.length + ' pieces to art.json';
+        await writeArtList(list, sha, msg);
+
+        added.forEach(a => {
+          const idx = queue.findIndex(q => q.id === a.item.id);
+          if (idx > -1) { URL.revokeObjectURL(queue[idx].url); queue.splice(idx, 1); }
+        });
+
+        const posted = added.length + ' piece' + (added.length > 1 ? 's' : '') + ' posted.';
+        if (failed) {
+          setStatus(posted + ' ' + failed + ' failed, see the messages below. Posts can take a minute or two to appear on your site.', 'error');
+        } else {
+          setStatus(posted + ' It can take a minute or two to appear on your site.', 'ok');
+        }
+      } catch (err) {
+        setStatus('Images were uploaded but art.json wasn’t updated: ' + err.message + ' Add the entries to art.json by hand, or remove the images from the art folder and try again.', 'error');
+      }
+    } else {
+      setStatus('Nothing was posted. See the messages below.', 'error');
+    }
+
+    uploading = false;
+    renderQueue();
+    refreshList();
+  };
+
+  // ---------- list of posted art ----------
+  async function refreshList() {
+    const ul = $('list');
+    if (!configured()) {
+      ul.innerHTML = '<li>Connect to GitHub to see your art.</li>';
+      return;
+    }
+    ul.innerHTML = '<li>Loading...</li>';
+    try {
+      const { list } = await readArtList();
+      list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      ul.innerHTML = '';
+      if (!list.length) {
+        ul.innerHTML = '<li>Nothing posted yet.</li>';
+        return;
+      }
+      list.forEach(item => ul.appendChild(renderListItem(item)));
+    } catch (err) {
+      ul.innerHTML = '';
+      const li = document.createElement('li');
+      li.textContent = err.message;
+      ul.appendChild(li);
+    }
+  }
+
+  function renderListItem(item) {
+    const li = document.createElement('li');
+
+    const img = document.createElement('img');
+    img.src = item.image;
+    img.alt = '';
+    img.onerror = () => { img.style.visibility = 'hidden'; };
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const t = document.createElement('strong');
+    t.textContent = item.title;
+    const d = document.createElement('span');
+    d.textContent = item.date;
+    meta.append(t, d);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(
+      smallButton('Edit', () => startEdit(li, item)),
+      smallButton('Remove', e => removePiece(item, e.currentTarget))
+    );
+
+    li.append(img, meta, actions);
+    return li;
+  }
+
+  function startEdit(li, item) {
+    li.innerHTML = '';
+
+    const img = document.createElement('img');
+    img.src = item.image;
+    img.alt = '';
+
+    const fields = document.createElement('div');
+    fields.className = 'fields';
+    const title = textInput(item.title, 'Title', 'Title', 120);
+    const date = dateInput(item.date, 'Date posted');
+    const alt = textInput(item.alt, 'Alt text (optional)', 'Alt text', 200);
+    const msg = document.createElement('div');
+    msg.className = 'item-status';
+    fields.append(title, date, alt, msg);
+
+    const save = smallButton('Save', async () => {
+      const newTitle = title.value.trim();
+      if (!newTitle || !date.value) {
+        msg.textContent = 'A title and date are required.';
+        msg.className = 'item-status error';
+        return;
+      }
+      save.disabled = true;
+      msg.textContent = 'Saving...';
+      msg.className = 'item-status';
+      try {
+        const { list, sha } = await readArtList();
+        const entry = list.find(p => p.image === item.image);
+        if (!entry) throw new Error('Couldn’t find that piece in art.json. Refresh the page and try again.');
+        entry.title = newTitle;
+        entry.date = date.value;
+        const newAlt = alt.value.trim();
+        if (newAlt) entry.alt = newAlt; else delete entry.alt;
+        await writeArtList(list, sha, 'Edit art: ' + newTitle);
+        setStatus('Saved “' + newTitle + '”. It can take a minute or two to update on your site.', 'ok');
+        refreshList();
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.className = 'item-status error';
+        save.disabled = false;
+      }
+    });
+    const cancel = smallButton('Cancel', () => li.replaceWith(renderListItem(item)));
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(save, cancel);
+
+    li.append(img, fields, actions);
+    title.focus();
+  }
+
+  async function removePiece(item, btn) {
+    if (!confirm('Remove “' + item.title + '” from the widget? This also deletes the image file.')) return;
+    btn.disabled = true;
+    try {
+      const { list, sha } = await readArtList();
+      const next = list.filter(p => p.image !== item.image);
+      await writeArtList(next, sha, 'Remove art: ' + item.title);
+
+      const file = await gh(cfg.prefix + item.image, 'GET');
+      if (file) {
+        await gh(cfg.prefix + item.image, 'DELETE', {
+          message: 'Delete image: ' + item.title, sha: file.sha, branch: cfg.branch
+        });
+      }
+      setStatus('Removed “' + item.title + '”.', 'ok');
+    } catch (err) {
+      setStatus(err.message, 'error');
+    }
+    refreshList();
+  }
+
+  // ---------- connection settings ----------
+  $('save-settings').onclick = async () => {
+    cfg.repo = $('repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+    cfg.token = $('token').value.trim();
+    cfg.branch = $('branch').value.trim() || 'main';
+    cfg.prefix = cleanPrefix($('prefix').value);
+    $('repo').value = cfg.repo;
+
+    store.set('art.repo', cfg.repo);
+    store.set('art.token', cfg.token);
+    store.set('art.branch', cfg.branch);
+    store.set('art.prefix', cfg.prefix);
+
+    if (!configured()) { setStatus('Enter both the repository and the token.', 'error'); return; }
+    setStatus('Connecting...');
+    try {
+      await readArtList();
+      setStatus('Connected.', 'ok');
+      $('settings').open = false;
+    } catch (err) {
+      setStatus(err.message, 'error');
+    }
+    refreshList();
+  };
+
+  // ---------- start ----------
+  loadSettings();
+  renderQueue();
+  if (configured()) {
+    $('settings').open = false;
+    refreshList();
+  } else {
+    $('settings').open = true;
+  }
+</script>
+</body>
+</html>
