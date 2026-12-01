@@ -128,6 +128,22 @@
       font-size: 12px;
     }
 
+    
+    .gallery-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 2px 12px 4px;
+      font-size: 22px;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--paper);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+    }
+    .gallery-link:hover { background: var(--sky); }
+    .gallery-link:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+
+
     .message {
       padding: 12px;
       background: var(--paper);
@@ -141,13 +157,13 @@
   <h1 class="rainbowheader">LATEST ART!</h1>
   <div id="widget">Loading latest art...</div>
 
- <script>
+<script>
     // ---------- SETTINGS ----------
     const CONFIG = {
       dataUrl: 'art.json',   // your list of art (see art.json)
       showArrows: true,      // let viewers flip back through older pieces
       newBadgeDays: 2,       // show a "New!" sticker on pieces this recent (0 = never)
-      galleryUrl: ''         // full address of gallery.html to show a "View in gallery" link (blank = no link)
+      galleryUrl: 'https://virtualselff.github.io/art-widget/gallery.html'         // full address of gallery.html to show a "View in gallery" link (blank = no link)
     };
 
     // Optional backup if art.json can't load (same format as art.json).
@@ -171,6 +187,9 @@
     // Matches the link ids the gallery uses: the image filename without its extension.
     const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
 
+    // Address of a piece inside the gallery (only when galleryUrl is set).
+    const galleryLink = p => CONFIG.galleryUrl.split('#')[0] + '#' + encodeURIComponent(idOf(p));
+
     function showMessage(text) {
       widget.className = '';
       widget.innerHTML = '';
@@ -191,10 +210,12 @@
 
       const link = document.createElement('a');
       link.className = 'art-link';
-      link.href = item.link || item.image;
+      // With a gallery set up, clicking the art opens that piece in the gallery.
+      // Otherwise it falls back to your custom link, or the plain image.
+      link.href = CONFIG.galleryUrl ? galleryLink(item) : (item.link || item.image);
       link.target = '_blank';
       link.rel = 'noopener';
-      link.title = 'View full size';
+      link.title = CONFIG.galleryUrl ? 'View in gallery' : 'View full size';
 
       const img = document.createElement('img');
       img.src = item.image;
@@ -252,7 +273,7 @@
       if (CONFIG.galleryUrl) {
         const more = document.createElement('a');
         more.className = 'gallery-link';
-        more.href = CONFIG.galleryUrl.split('#')[0] + '#' + encodeURIComponent(idOf(item));
+        more.href = galleryLink(item);
         more.target = '_blank';
         more.rel = 'noopener';
         more.textContent = 'View in gallery';
