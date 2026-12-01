@@ -145,6 +145,19 @@
 
     .fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .fields input { padding: 4px 6px; font-size: 13px; }
+    .fields textarea {
+      width: 100%;
+      min-height: 64px;
+      padding: 4px 6px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+      resize: vertical;
+    }
+    .fields textarea:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
     .fields label { margin: 4px 0 0; font-size: 12px; }
     .item-status { min-height: 0; font-size: 12px; }
     .item-status.error { color: #b3261e; font-weight: 700; }
@@ -181,6 +194,20 @@
       </div>
     </div>
     <p class="hint">Widget folder is where art-widget.html lives in the repo. Leave it blank if it’s in the root.</p>
+
+    <label for="site">Site address (optional)</label>
+    <input type="text" id="site" placeholder="https://yourname.github.io/art-widget/" autocomplete="off">
+    <p class="hint">The public address of the folder your widget lives in, used for RSS links. Leave blank to guess it from the repo name. Fill it in if you use a custom domain.</p>
+
+    <label for="feedtitle">Feed title (optional)</label>
+    <input type="text" id="feedtitle" placeholder="Latest Art" autocomplete="off">
+
+    <label class="check" for="rss">
+      <input type="checkbox" id="rss" checked>
+      Keep rss.xml updated when I post, edit or remove art
+    </label>
+    <p class="hint">Press Save and connect first, then use this to build the feed for art you’ve already posted.</p>
+    <p><button type="button" class="small" id="rebuild-rss">Rebuild rss.xml now</button></p>
 
     <p><button type="button" id="save-settings">Save and connect</button></p>
   </details>
@@ -220,7 +247,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
-  const cfg = { repo: '', token: '', branch: 'main', prefix: '' };
+  const cfg = { repo: '', token: '', branch: 'main', prefix: '', site: '', feedTitle: '', rss: true };
 
   function loadSettings() {
     cfg.repo = store.get('art.repo');
@@ -231,6 +258,13 @@
     $('token').value = cfg.token;
     $('branch').value = cfg.branch;
     $('prefix').value = cfg.prefix;
+
+    cfg.site = store.get('art.site');
+    cfg.feedTitle = store.get('art.feedtitle');
+    cfg.rss = store.get('art.rss') !== '0';
+    $('site').value = cfg.site;
+    $('feedtitle').value = cfg.feedTitle;
+    $('rss').checked = cfg.rss;
   }
 
   function cleanPrefix(p) {
@@ -306,16 +340,95 @@
     return { list, sha: file.sha };
   }
 
+  // ---------- RSS feed ----------
+  const escXml = s => String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+ 
+  const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
+
+
+  function siteBase() {
+    const s = cfg.site.trim();
+    if (s) return s.replace(/[^/]*\.html?$/i, '').replace(/\/*$/, '/');
+    const parts = cfg.repo.split('/');
+    const owner = parts[0] || '';
+    const name = parts[1] || '';
+    const host = owner.toLowerCase() + '.github.io';
+    return 'https://' + host + '/' + (name.toLowerCase() === host ? '' : name + '/') + cfg.prefix;
+  }
+
+  function buildRss(list) {
+    const base = siteBase();
+    const feedTitle = cfg.feedTitle || 'Latest Art';
+    const when = d => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00Z') : new Date()).toUTCString();
+
+    const items = list
+      .filter(p => p && p.image && p.title)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .slice(0, 30)
+      .map(p => {
+        const link = base + 'gallery.html#' + encodeURIComponent(idOf(p));
+        const img = base + p.image.split('/').map(encodeURIComponent).join('/');
+        let html = '<p><img src="' + escXml(img) + '" alt="' + escXml(p.alt || p.title) + '"></p>';
+        if (p.description) html += '<p>' + escXml(p.description).replace(/\n/g, '<br>') + '</p>';
+        const cats = Array.isArray(p.tags)
+          ? p.tags.map(t => '      <category>' + escXml(t) + '</category>\n').join('')
+          : '';
+        return '    <item>\n' +
+          '      <title>' + escXml(p.title) + '</title>\n' +
+          '      <link>' + escXml(link) + '</link>\n' +
+          '      <guid isPermaLink="true">' + escXml(link) + '</guid>\n' +
+          '      <pubDate>' + when(p.date) + '</pubDate>\n' +
+          cats +
+          '      <description><![CDATA[' + html + ']]></description>\n' +
+          '    </item>\n';
+      })
+      .join('');
+
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n' +
+      '  <channel>\n' +
+      '    <title>' + escXml(feedTitle) + '</title>\n' +
+      '    <link>' + escXml(base + 'gallery.html') + '</link>\n' +
+      '    <description>The latest art, posted as it happens.</description>\n' +
+      '    <atom:link href="' + escXml(base + 'rss.xml') + '" rel="self" type="application/rss+xml"/>\n' +
+      '    <lastBuildDate>' + new Date().toUTCString() + '</lastBuildDate>\n' +
+      items +
+      '  </channel>\n' +
+      '</rss>\n';
+  }
+
+  async function updateRss(list, force) {
+    if (!cfg.rss && !force) return '';
+    try {
+      const cur = await gh(cfg.prefix + 'rss.xml', 'GET');
+      await gh(cfg.prefix + 'rss.xml', 'PUT', {
+        message: 'Update rss.xml',
+        content: textToBase64(buildRss(list)),
+        branch: cfg.branch,
+        ...(cur ? { sha: cur.sha } : {})
+      });
+      return '';
+    } catch (err) {
+      return err.message;
+    }
+  }
+
+  const rssNote = err => err ? ' The RSS feed wasn’t updated: ' + err : '';
+
+  // Saves art.json, then refreshes the feed. Returns the feed error text, if any.
   async function writeArtList(list, sha, message) {
-    return gh(jsonPath(), 'PUT', {
+    await gh(jsonPath(), 'PUT', {
       message,
       content: textToBase64(JSON.stringify(list, null, 2) + '\n'),
       branch: cfg.branch,
       ...(sha ? { sha } : {})
     });
+    return updateRss(list);
   }
 
-  // ---------- image handling ----------
+
   const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 
   async function prepareImage(file) {
@@ -349,7 +462,7 @@
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
 
-  // ---------- small DOM helpers ----------
+
   function textInput(value, placeholder, label, max) {
     const i = document.createElement('input');
     i.type = 'text';
@@ -368,6 +481,25 @@
     return i;
   }
 
+
+  function parseTags(str) {
+    const seen = new Set();
+    return String(str || '')
+      .split(',')
+      .map(t => t.trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 30))
+      .filter(t => t && !seen.has(t) && seen.add(t))
+      .slice(0, 10);
+  }
+
+  function textArea(value, placeholder, label) {
+    const t = document.createElement('textarea');
+    t.value = value || '';
+    t.placeholder = placeholder || '';
+    t.setAttribute('aria-label', label);
+    t.maxLength = 2000;
+    return t;
+  }
+
   function smallButton(text, onclick) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -377,7 +509,7 @@
     return b;
   }
 
-  // ---------- upload queue ----------
+
   const queue = [];
   let nextId = 1;
   let uploading = false;
@@ -393,6 +525,8 @@
         title: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
         date: todayLocal(),
         alt: '',
+        desc: '',
+        tags: '',
         msg: '',
         msgKind: ''
       });
@@ -433,12 +567,18 @@
       const alt = textInput(item.alt, 'Alt text (optional)', 'Alt text', 200);
       alt.oninput = () => { item.alt = alt.value; };
 
+      const desc = textArea(item.desc, 'Description (optional)', 'Description');
+      desc.oninput = () => { item.desc = desc.value; };
+
+      const tags = textInput(item.tags, 'Tags, separated by commas (optional)', 'Tags', 200);
+      tags.oninput = () => { item.tags = tags.value; };
+
       const status = document.createElement('div');
       status.className = 'item-status ' + item.msgKind;
       status.textContent = item.msg;
       item.statusEl = status;
 
-      fields.append(title, date, alt, status);
+      fields.append(title, date, desc, tags, alt, status);
 
       const rm = smallButton('Remove', () => {
         const idx = queue.findIndex(q => q.id === item.id);
@@ -525,9 +665,18 @@
         });
 
         const alt = item.alt.trim();
+        const description = item.desc.trim();
+        const tags = parseTags(item.tags);
         added.push({
           item,
-          entry: { title, date: item.date, image: 'art/' + name, ...(alt ? { alt } : {}) }
+          entry: {
+            title,
+            date: item.date,
+            image: 'art/' + name,
+            ...(description ? { description } : {}),
+            ...(tags.length ? { tags } : {}),
+            ...(alt ? { alt } : {})
+          }
         });
         showItemMsg(item, 'Uploaded', 'ok');
       } catch (err) {
@@ -542,14 +691,14 @@
         const { list, sha } = await readArtList();
         added.forEach(a => list.push(a.entry));
         const msg = added.length === 1 ? 'Add to art.json: ' + added[0].entry.title : 'Add ' + added.length + ' pieces to art.json';
-        await writeArtList(list, sha, msg);
+        const rssErr = await writeArtList(list, sha, msg);
 
         added.forEach(a => {
           const idx = queue.findIndex(q => q.id === a.item.id);
           if (idx > -1) { URL.revokeObjectURL(queue[idx].url); queue.splice(idx, 1); }
         });
 
-        const posted = added.length + ' piece' + (added.length > 1 ? 's' : '') + ' posted.';
+        const posted = added.length + ' piece' + (added.length > 1 ? 's' : '') + ' posted.' + rssNote(rssErr);
         if (failed) {
           setStatus(posted + ' ' + failed + ' failed, see the messages below. Posts can take a minute or two to appear on your site.', 'error');
         } else {
@@ -631,9 +780,11 @@
     const title = textInput(item.title, 'Title', 'Title', 120);
     const date = dateInput(item.date, 'Date posted');
     const alt = textInput(item.alt, 'Alt text (optional)', 'Alt text', 200);
+    const desc = textArea(item.description, 'Description (optional)', 'Description');
+    const tags = textInput((item.tags || []).join(', '), 'Tags, separated by commas (optional)', 'Tags', 200);
     const msg = document.createElement('div');
     msg.className = 'item-status';
-    fields.append(title, date, alt, msg);
+    fields.append(title, date, desc, tags, alt, msg);
 
     const save = smallButton('Save', async () => {
       const newTitle = title.value.trim();
@@ -653,8 +804,12 @@
         entry.date = date.value;
         const newAlt = alt.value.trim();
         if (newAlt) entry.alt = newAlt; else delete entry.alt;
-        await writeArtList(list, sha, 'Edit art: ' + newTitle);
-        setStatus('Saved “' + newTitle + '”. It can take a minute or two to update on your site.', 'ok');
+        const newDesc = desc.value.trim();
+        if (newDesc) entry.description = newDesc; else delete entry.description;
+        const newTags = parseTags(tags.value);
+        if (newTags.length) entry.tags = newTags; else delete entry.tags;
+        const rssErr = await writeArtList(list, sha, 'Edit art: ' + newTitle);
+        setStatus('Saved “' + newTitle + '”. It can take a minute or two to update on your site.' + rssNote(rssErr), 'ok');
         refreshList();
       } catch (err) {
         msg.textContent = err.message;
@@ -678,7 +833,7 @@
     try {
       const { list, sha } = await readArtList();
       const next = list.filter(p => p.image !== item.image);
-      await writeArtList(next, sha, 'Remove art: ' + item.title);
+      const rssErr = await writeArtList(next, sha, 'Remove art: ' + item.title);
 
       const file = await gh(cfg.prefix + item.image, 'GET');
       if (file) {
@@ -686,25 +841,31 @@
           message: 'Delete image: ' + item.title, sha: file.sha, branch: cfg.branch
         });
       }
-      setStatus('Removed “' + item.title + '”.', 'ok');
+      setStatus('Removed “' + item.title + '”.' + rssNote(rssErr), 'ok');
     } catch (err) {
       setStatus(err.message, 'error');
     }
     refreshList();
   }
 
-  // ---------- connection settings ----------
+
   $('save-settings').onclick = async () => {
     cfg.repo = $('repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
     cfg.token = $('token').value.trim();
     cfg.branch = $('branch').value.trim() || 'main';
     cfg.prefix = cleanPrefix($('prefix').value);
+    cfg.site = $('site').value.trim();
+    cfg.feedTitle = $('feedtitle').value.trim();
+    cfg.rss = $('rss').checked;
     $('repo').value = cfg.repo;
 
     store.set('art.repo', cfg.repo);
     store.set('art.token', cfg.token);
     store.set('art.branch', cfg.branch);
     store.set('art.prefix', cfg.prefix);
+    store.set('art.site', cfg.site);
+    store.set('art.feedtitle', cfg.feedTitle);
+    store.set('art.rss', cfg.rss ? '1' : '0');
 
     if (!configured()) { setStatus('Enter both the repository and the token.', 'error'); return; }
     setStatus('Connecting...');
@@ -718,7 +879,20 @@
     refreshList();
   };
 
-  // ---------- start ----------
+  $('rebuild-rss').onclick = async () => {
+    if (!configured()) { setStatus('Connect to GitHub first.', 'error'); return; }
+    setStatus('Rebuilding rss.xml...');
+    try {
+      const { list } = await readArtList();
+      const err = await updateRss(list, true);
+      if (err) setStatus('The RSS feed wasn’t updated: ' + err, 'error');
+      else setStatus('rss.xml rebuilt. It can take a minute or two to appear on your site.', 'ok');
+    } catch (err) {
+      setStatus(err.message, 'error');
+    }
+  };
+
+
   loadSettings();
   renderQueue();
   if (configured()) {
