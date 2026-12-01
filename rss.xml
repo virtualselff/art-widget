@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Latest Art</title>
+    <link>https://virtualselff.github.io/art-widget/gallery.html</link>
+    <description>The latest art, posted as it happens.</description>
+    <atom:link href="https://virtualselff.github.io/art-widget/rss.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Tue, 01 Dec 2026 22:02:35 GMT</lastBuildDate>
+    <item>
+      <title>they had no idea...</title>
+      <link>https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-they-had-no-idea</link>
+      <guid isPermaLink="true">https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-they-had-no-idea</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <category>shitpost</category>
+      <category>spy</category>
+      <category>meme</category>
+      <description><![CDATA[<p><img src="https://virtualselff.github.io/art-widget/art/2026-12-01-they-had-no-idea.webp" alt="they had no idea..."></p><p>this is basically spy pre-escape from omne if you think about it</p>]]></description>
+    </item>
+  </channel>
+</rss>
