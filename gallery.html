@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latest Art Gallery</title>
+  <link rel="alternate" type="application/rss+xml" title="Latest art" href="rss.xml">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --ink: #04072c;
+      --paper: #fafdff;
+      --blue: #66b0ff;
+      --blue-dark: #587cd0;
+      --sky: #c2e6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--blue) var(--paper);
+    }
+
+    body {
+      margin: 0;
+      padding: 8px 14px 32px;
+      font-family: "Space Mono", monospace;
+      font-size: 14px;
+      color: var(--ink);
+      background: transparent; /* lets your site's background show through */
+    }
+
+    body::-webkit-scrollbar { width: 15px; height: 15px; }
+    body::-webkit-scrollbar-track { background: var(--paper); border-radius: 4px; }
+    body::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 4px;
+      border: 2px solid var(--paper);
+    }
+    body::-webkit-scrollbar-thumb:hover { background: var(--blue-dark); }
+
+    main { max-width: 900px; margin: 0 auto; }
+
+    h1 {
+      margin: 0 0 10px;
+      text-align: center;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 45px;
+      background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.1px var(--ink);
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--blue-dark);
+      outline-offset: 2px;
+    }
+
+    /* ---- toolbar ---- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+
+    .toolbar input[type="search"], .toolbar select {
+      padding: 6px 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+    }
+    .toolbar input[type="search"] { flex: 1; min-width: 140px; }
+    .toolbar .count { margin-left: auto; font-size: 12px; }
+
+    .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .chk input { width: 15px; height: 15px; }
+
+    .rand {
+      padding: 1px 12px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .rand:hover { background: var(--blue); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-basis: 100%;
+    }
+
+    .chip {
+      padding: 1px 10px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--sky); }
+    .chip[aria-pressed="true"] { background: var(--blue); }
+
+    /* ---- grid ---- */
+    .month { margin-bottom: 20px; }
+
+    .month h2 {
+      display: inline-block;
+      margin: 0 0 10px;
+      padding: 0 14px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      font-weight: normal;
+      background: var(--paper);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+    }
+
+    .feat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .feat-row .tile img { aspect-ratio: 4 / 3; }
+
+    .foot { margin: 20px 0 0; text-align: center; }
+    .foot a {
+      display: inline-block;
+      padding: 2px 14px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--paper);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+    }
+    .foot a:hover { background: var(--sky); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 6px 8px;
+      font: inherit;
+      color: var(--ink);
+      text-align: center;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tile:hover { background: var(--sky); }
+
+    .tile img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: var(--sky);
+      border-radius: 4px;
+    }
+
+    .tile .t {
+      margin-top: 6px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tile .d { margin-top: 2px; font-size: 11px; }
+
+    .message {
+      padding: 14px;
+      text-align: center;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+
+    /* ---- viewer ---- */
+    dialog {
+      width: min(92vw, 760px);
+      max-height: 92vh;
+      padding: 0;
+      overflow: auto;
+      color: var(--ink);
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+    dialog::backdrop { background: rgba(4, 7, 44, 0.65); }
+
+    .inner { padding: 12px; text-align: center; }
+
+    .inner img {
+      display: block;
+      max-width: 100%;
+      max-height: 65vh;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+
+    .inner h2 {
+      margin: 10px 0 0;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 32px;
+      font-weight: normal;
+      line-height: 1.1;
+    }
+
+    .inner .date { margin: 4px 0 0; font-size: 12px; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tags:empty { display: none; }
+
+    .tag {
+      padding: 0 10px 2px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tag:hover { background: var(--blue); }
+
+    .inner .desc {
+      max-width: 60ch;
+      margin: 12px auto 0;
+      text-align: left;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .links a, .links button {
+      padding: 0;
+      font: inherit;
+      color: var(--blue-dark);
+      text-decoration: underline;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .controls .pos { min-width: 70px; font-size: 12px; }
+
+    button.ctl {
+      min-width: 38px;
+      height: 32px;
+      padding: 0 10px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.ctl:hover:not(:disabled) { background: var(--blue); }
+    button.ctl:disabled { opacity: 0.4; cursor: default; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>GALLERY</h1>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search titles, descriptions and tags" aria-label="Search art">
+    <select id="sort" aria-label="Sort order">
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="az">Title A to Z</option>
+    </select>
+    <select id="year" aria-label="Filter by year" hidden>
+      <option value="">All years</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="group" checked> Group by month</label>
+    <button type="button" class="rand" id="random">Random piece</button>
+    <span class="count" id="count" aria-live="polite"></span>
+    <div class="chips" id="chips" role="group" aria-label="Filter by tag" hidden></div>
+  </div>
+
+  <section class="month" id="featured" hidden>
+    <h2>Latest</h2>
+    <div class="feat-row" id="feat-row"></div>
+  </section>
+
+  <div id="grid"><div class="message">Loading art...</div></div>
+
+  <p class="foot" id="foot" hidden><a href="rss.xml">RSS feed</a></p>
+</main>
+
+<dialog id="viewer" aria-label="Artwork viewer">
+  <div class="inner">
+    <img id="v-img" alt="">
+    <h2 id="v-title"></h2>
+    <p class="date" id="v-date"></p>
+    <div class="tags" id="v-tags"></div>
+    <p class="desc" id="v-desc"></p>
+    <div class="links">
+      <a id="v-full" href="#" target="_blank" rel="noopener">Open full size</a>
+      <button type="button" id="v-copy">Copy link</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="ctl" id="v-prev" aria-label="Previous piece">‹</button>
+      <span class="pos" id="v-pos"></span>
+      <button type="button" class="ctl" id="v-next" aria-label="Next piece">›</button>
+      <button type="button" class="ctl" id="v-close" aria-label="Close">✕</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // ---------- SETTINGS ----------
+  const CONFIG = {
+    dataUrl: 'art.json'   // same list the widget and uploader use
+  };
+  // ------------------------------
+
+  const $ = id => document.getElementById(id);
+  let all = [];
+  let shown = [];
+  let current = 0;
+  let activeTag = '';
+
+  function parseDate(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str);
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  // Each piece’s link id is its image filename without the extension.
+  const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
+
+  function message(text) {
+    const grid = $('grid');
+    grid.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'message';
+    box.textContent = text;
+    grid.appendChild(box);
+  }
+
+  function setHash(id) {
+    try {
+      history.replaceState(null, '', location.pathname + location.search + (id ? '#' + encodeURIComponent(id) : ''));
+    } catch (e) { /* some contexts (like file://) block this; links still work */ }
+  }
+
+  // ---------- tag chips ----------
+  function buildChips() {
+    const row = $('chips');
+    row.innerHTML = '';
+
+    const counts = new Map();
+    all.forEach(p => p.tags.forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+    if (!counts.size) { row.hidden = true; return; }
+    row.hidden = false;
+
+    const make = (label, tag) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(activeTag === tag));
+      b.onclick = () => {
+        activeTag = activeTag === tag ? '' : tag;
+        buildChips();
+        applyFilters();
+        const pressed = row.querySelector('[aria-pressed="true"]');
+        if (pressed) pressed.focus();
+      };
+      return b;
+    };
+
+    row.appendChild(make('All', ''));
+    Array.from(counts.keys()).sort().forEach(t => row.appendChild(make(t + ' (' + counts.get(t) + ')', t)));
+  }
+
+  // ---------- year filter ----------
+  function buildYears() {
+    const sel = $('year');
+    const years = Array.from(new Set(all.map(p => parseDate(p.date).getFullYear()).filter(y => !isNaN(y))))
+      .sort((a, b) => b - a);
+
+    sel.length = 1;
+    years.forEach(y => {
+      const o = document.createElement('option');
+      o.value = String(y);
+      o.textContent = String(y);
+      sel.appendChild(o);
+    });
+    sel.hidden = years.length < 2;
+  }
+
+  // ---------- grid ----------
+  function applyFilters() {
+    const q = $('search').value.trim().toLowerCase();
+    const mode = $('sort').value;
+    $('group').disabled = mode === 'az';
+
+    const year = $('year').value;
+
+    shown = all.filter(p => {
+      if (activeTag && !p.tags.includes(activeTag)) return false;
+      if (year && String(parseDate(p.date).getFullYear()) !== year) return false;
+      const text = (p.title + ' ' + (p.description || '') + ' ' + p.tags.join(' ')).toLowerCase();
+      return text.includes(q);
+    });
+
+    shown.sort((a, b) => {
+      if (mode === 'az') return a.title.localeCompare(b.title);
+      const diff = parseDate(a.date) - parseDate(b.date);
+      return mode === 'old' ? diff : -diff;
+    });
+
+    renderGrid();
+  }
+
+  function makeTile(item, i) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'tile';
+    tile.setAttribute('aria-label', 'View ' + item.title);
+    tile.onclick = () => openViewer(i);
+
+    const img = document.createElement('img');
+    img.src = item.image;
+    img.alt = item.alt || item.title;
+    img.loading = 'lazy';
+
+    const t = document.createElement('div');
+    t.className = 't';
+    t.textContent = item.title;
+
+    const d = document.createElement('div');
+    d.className = 'd';
+    d.textContent = formatDate(parseDate(item.date));
+
+    tile.append(img, t, d);
+    return tile;
+  }
+
+  // The three newest pieces, shown above the grid when nothing is being filtered.
+  function renderFeatured() {
+    const box = $('featured');
+    const row = $('feat-row');
+    row.innerHTML = '';
+
+    const filtering = $('search').value.trim() || activeTag || $('year').value;
+    if (filtering || all.length < 6) { box.hidden = true; return; }
+
+    all.slice()
+      .sort((a, b) => parseDate(b.date) - parseDate(a.date))
+      .slice(0, 3)
+      .forEach(item => row.appendChild(makeTile(item, shown.indexOf(item))));
+    box.hidden = false;
+  }
+
+  function renderGrid() {
+    renderFeatured();
+    const grid = $('grid');
+    $('count').textContent = shown.length === all.length
+      ? all.length + (all.length === 1 ? ' piece' : ' pieces')
+      : shown.length + ' of ' + all.length;
+
+    if (!shown.length) { message('Nothing matches your filters.'); return; }
+
+    grid.innerHTML = '';
+    const group = $('group').checked && $('sort').value !== 'az';
+    let wrap = null;
+    let lastKey = '';
+
+    shown.forEach((item, i) => {
+      if (group) {
+        const d = parseDate(item.date);
+        const key = d.getFullYear() + '-' + d.getMonth();
+        if (key !== lastKey) {
+          lastKey = key;
+          const section = document.createElement('section');
+          section.className = 'month';
+          const h = document.createElement('h2');
+          h.textContent = d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+          wrap = document.createElement('div');
+          wrap.className = 'grid';
+          section.append(h, wrap);
+          grid.appendChild(section);
+        }
+      } else if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'grid';
+        grid.appendChild(wrap);
+      }
+      wrap.appendChild(makeTile(item, i));
+    });
+  }
+
+  // ---------- viewer ----------
+  const dlg = $('viewer');
+
+  function fillViewer() {
+    const item = shown[current];
+    $('v-img').src = item.image;
+    $('v-img').alt = item.alt || item.title;
+    $('v-title').textContent = item.title;
+    $('v-date').textContent = 'Posted ' + formatDate(parseDate(item.date));
+
+    const tagBox = $('v-tags');
+    tagBox.innerHTML = '';
+    item.tags.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tag';
+      b.textContent = t;
+      b.setAttribute('aria-label', 'Show all art tagged ' + t);
+      b.onclick = () => {
+        dlg.close();
+        $('search').value = '';
+        $('year').value = '';
+        activeTag = t;
+        buildChips();
+        applyFilters();
+        window.scrollTo(0, 0);
+      };
+      tagBox.appendChild(b);
+    });
+
+    const desc = $('v-desc');
+    desc.textContent = item.description || '';
+    desc.style.display = item.description ? 'block' : 'none';
+
+    $('v-full').href = item.link || item.image;
+    $('v-full').textContent = item.link ? 'View original post' : 'Open full size';
+    $('v-copy').textContent = 'Copy link';
+
+    $('v-pos').textContent = (current + 1) + ' / ' + shown.length;
+    $('v-prev').disabled = current === 0;
+    $('v-next').disabled = current === shown.length - 1;
+
+    setHash(idOf(item));
+  }
+
+  function openViewer(i) {
+    current = i;
+    fillViewer();
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function step(delta) {
+    const next = current + delta;
+    if (next < 0 || next >= shown.length) return;
+    current = next;
+    fillViewer();
+  }
+
+  $('v-prev').onclick = () => step(-1);
+  $('v-next').onclick = () => step(1);
+  $('v-close').onclick = () => dlg.close();
+
+  // Clicking the dark area outside the card closes the viewer.
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => setHash(null));
+
+  dlg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+
+  $('v-copy').onclick = async () => {
+    const btn = $('v-copy');
+    const url = location.href.split('#')[0] + '#' + encodeURIComponent(idOf(shown[current]));
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        dlg.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch (e2) { /* fall through to the prompt below */ }
+    }
+    if (ok) {
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy link'; }, 1500);
+    } else {
+      window.prompt('Copy this link:', url);
+    }
+  };
+
+  // ---------- opening a piece from the address ----------
+  function openFromHash() {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+
+    if (!id) { if (dlg.open) dlg.close(); return; }
+    if (!all.length) return;
+
+    let i = shown.findIndex(p => idOf(p) === id);
+    if (i < 0 && all.some(p => idOf(p) === id)) {
+      // The piece is hidden by a search or tag, so clear the filters first.
+      $('search').value = '';
+      $('year').value = '';
+      activeTag = '';
+      buildChips();
+      applyFilters();
+      i = shown.findIndex(p => idOf(p) === id);
+    }
+    if (i > -1) openViewer(i);
+  }
+
+  window.addEventListener('hashchange', openFromHash);
+
+  $('search').oninput = applyFilters;
+  $('sort').onchange = applyFilters;
+  $('group').onchange = renderGrid;
+  $('year').onchange = applyFilters;
+
+  // Opens a random piece from whatever is currently showing.
+  $('random').onclick = () => {
+    if (!shown.length) return;
+    openViewer(Math.floor(Math.random() * shown.length));
+  };
+
+  // ---------- load ----------
+  async function load() {
+    try {
+      const res = await fetch(CONFIG.dataUrl, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      let data = await res.json();
+      if (data && !Array.isArray(data)) data = data.art;
+      all = (Array.isArray(data) ? data : [])
+        .filter(p => p && p.image && p.title && p.date)
+        .map(p => ({ ...p, tags: Array.isArray(p.tags) ? p.tags.map(String) : [] }));
+    } catch (err) {
+      console.error('Could not load ' + CONFIG.dataUrl + ':', err);
+      message('Couldn’t load the gallery. Check that art.json is in the same folder as this page.');
+      return;
+    }
+
+    if (!all.length) { message('No art yet. Check back soon!'); return; }
+    buildChips();
+    buildYears();
+    applyFilters();
+    openFromHash();
+
+    // Only offer the RSS link if the feed file actually exists.
+    fetch('rss.xml', { method: 'HEAD' })
+      .then(r => { if (r.ok) $('foot').hidden = false; })
+      .catch(() => {});
+  }
+
+  load();
+</script>
+</body>
+</html>
