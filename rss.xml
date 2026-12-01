@@ -5,17 +5,7 @@
     <link>https://virtualselff.github.io/art-widget/gallery.html</link>
     <description>The latest art, posted as it happens.</description>
     <atom:link href="https://virtualselff.github.io/art-widget/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 01 Dec 2026 22:09:35 GMT</lastBuildDate>
-    <item>
-      <title>they had no idea...</title>
-      <link>https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-they-had-no-idea</link>
-      <guid isPermaLink="true">https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-they-had-no-idea</guid>
-      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
-      <category>shitpost</category>
-      <category>spy</category>
-      <category>meme</category>
-      <description><![CDATA[<p><img src="https://virtualselff.github.io/art-widget/art/2026-12-01-they-had-no-idea.webp" alt="they had no idea..."></p><p>this is basically spy pre-escape from omne if you think about it</p>]]></description>
-    </item>
+    <lastBuildDate>Tue, 01 Dec 2026 22:13:25 GMT</lastBuildDate>
     <item>
       <title>buuuh byyeeee (anthy voice)</title>
       <link>https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-buuuh-byyeeee-anthy-voice</link>
@@ -25,6 +15,16 @@
       <category>blanki</category>
       <category>eon plush</category>
       <description><![CDATA[<p><img src="https://virtualselff.github.io/art-widget/art/2026-12-01-buuuh-byyeeee-anthy-voice.webp" alt="buuuh byyeeee (anthy voice)"></p><p>Made this since the site I was using before to host my latest art widget is shutting down...tragic...</p>]]></description>
+    </item>
+    <item>
+      <title>they had no idea...</title>
+      <link>https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-they-had-no-idea</link>
+      <guid isPermaLink="true">https://virtualselff.github.io/art-widget/gallery.html#2026-12-01-they-had-no-idea</guid>
+      <pubDate>Sun, 29 Nov 2026 12:00:00 GMT</pubDate>
+      <category>shitpost</category>
+      <category>spy</category>
+      <category>meme</category>
+      <description><![CDATA[<p><img src="https://virtualselff.github.io/art-widget/art/2026-12-01-they-had-no-idea.webp" alt="they had no idea..."></p><p>this is basically spy pre-escape from omne if you think about it</p>]]></description>
     </item>
   </channel>
 </rss>
