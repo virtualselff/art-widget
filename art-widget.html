@@ -7,17 +7,9 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
 
-    :root {
-      --ink: #04072c;
-      --paper: #fafdff;
-      --blue: #66b0ff;
-      --blue-dark: #587cd0;
-      --sky: #c2e6ff;
-    }
-
     html {
       scrollbar-width: thin;
-      scrollbar-color: var(--blue) var(--paper);
+      scrollbar-color: #66b0ff #fafdff;
     }
 
     body {
@@ -25,20 +17,20 @@
       padding: 4px 12px 16px;
       text-align: center;
       font-family: "Jersey 10", sans-serif;
-      color: var(--ink);
+      color: #04072c;
       background: transparent;
       overflow: auto;
     }
 
     body::-webkit-scrollbar { width: 15px; height: 15px; }
-    body::-webkit-scrollbar-track { background: var(--paper); border-radius: 4px; }
+    body::-webkit-scrollbar-track { background: #fafdff; border-radius: 4px; }
     body::-webkit-scrollbar-thumb {
-      background: var(--blue);
+      background: #66b0ff;
       border-radius: 4px;
-      border: 2px solid var(--paper);
+      border: 2px solid #fafdff;
     }
-    body::-webkit-scrollbar-thumb:hover { background: var(--blue-dark); }
-    body::-webkit-scrollbar-thumb:active { background: var(--sky); }
+    body::-webkit-scrollbar-thumb:hover { background: #587cd0; }
+    body::-webkit-scrollbar-thumb:active { background: #c2e6ff; }
 
     .rainbowheader {
       margin: 0 0 8px;
@@ -48,7 +40,7 @@
       -webkit-text-fill-color: transparent;
       font-weight: bold;
       font-size: 45px;
-      -webkit-text-stroke: 0.1px var(--ink);
+      -webkit-text-stroke: 0.1px #04072c;
     }
 
     .piece {
@@ -57,8 +49,8 @@
       max-width: 100%;
       box-sizing: border-box;
       padding: 8px 8px 10px;
-      background: var(--paper);
-      border: 3px solid var(--blue);
+      background: #fafdff;
+      border: 3px solid #66b0ff;
       border-radius: 10px;
     }
 
@@ -78,8 +70,8 @@
       left: -10px;
       padding: 1px 9px 3px;
       background: #33ccff;
-      color: var(--paper);
-      border: 2px solid var(--paper);
+      color: #fafdff;
+      border: 2px solid #fafdff;
       border-radius: 999px;
       font-size: 22px;
       line-height: 1.1;
@@ -112,14 +104,14 @@
       font-family: inherit;
       font-size: 22px;
       line-height: 1;
-      color: var(--ink);
-      background: var(--sky);
-      border: 2px solid var(--blue);
+      color: #04072c;
+      background: #c2e6ff;
+      border: 2px solid #66b0ff;
       border-radius: 6px;
       cursor: pointer;
     }
-    .nav button:hover:not(:disabled) { background: var(--blue); }
-    .nav button:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+    .nav button:hover:not(:disabled) { background: #66b0ff; }
+    .nav button:focus-visible { outline: 3px solid #587cd0; outline-offset: 2px; }
     .nav button:disabled { opacity: 0.4; cursor: default; }
 
     .count {
@@ -134,20 +126,20 @@
       margin-top: 8px;
       padding: 2px 12px 4px;
       font-size: 22px;
-      color: var(--ink);
+      color: #04072c;
       text-decoration: none;
-      background: var(--paper);
-      border: 2px solid var(--blue);
+      background: #fafdff;
+      border: 2px solid #66b0ff;
       border-radius: 999px;
     }
-    .gallery-link:hover { background: var(--sky); }
-    .gallery-link:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+    .gallery-link:hover { background: #c2e6ff; }
+    .gallery-link:focus-visible { outline: 3px solid #587cd0; outline-offset: 2px; }
 
 
     .message {
       padding: 12px;
-      background: var(--paper);
-      border: 3px solid var(--blue);
+      background: #fafdff;
+      border: 3px solid #66b0ff;
       border-radius: 10px;
       font-size: 22px;
     }
