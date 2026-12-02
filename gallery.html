@@ -1,455 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Latest Art Gallery</title>
-    <link rel="alternate" type="application/rss+xml" title="Latest art" href="rss.xml">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latest Art Gallery</title>
+  <link rel="alternate" type="application/rss+xml" title="Latest art" href="rss.xml">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
 
+    :root {
+      --ink: #04072c;
+      --paper: #fafdff;
+      --blue: #66b0ff;
+      --blue-dark: #587cd0;
+      --sky: #c2e6ff;
+    }
 
+    * { box-sizing: border-box; }
 
-        * {
-            box-sizing: border-box;
-        }
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--blue) var(--paper);
+    }
 
-        html {
-            scrollbar-width: thin;
-            scrollbar-color: #66b0ff #fafdff;
-        }
+    body {
+      margin: 0;
+      padding: 8px 14px 32px;
+      font-family: "Space Mono", monospace;
+      font-size: 14px;
+      color: var(--ink);
+      background: transparent; /* lets your site's background show through */
+    }
 
-        body {
-            margin: 0;
-            padding: 8px 14px 32px;
-            font-family: "Space Mono", monospace;
-            font-size: 14px;
-            color: #04072c;
-            background: transparent;
-        }
+    body::-webkit-scrollbar { width: 15px; height: 15px; }
+    body::-webkit-scrollbar-track { background: var(--paper); border-radius: 4px; }
+    body::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 4px;
+      border: 2px solid var(--paper);
+    }
+    body::-webkit-scrollbar-thumb:hover { background: var(--blue-dark); }
 
-        body::-webkit-scrollbar {
-            width: 15px;
-            height: 15px;
-        }
+    main { max-width: 900px; margin: 0 auto; }
 
-        body::-webkit-scrollbar-track {
-            background: #fafdff;
-            border-radius: 4px;
-        }
+    h1 {
+      margin: 0 0 10px;
+      text-align: center;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 45px;
+      background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.1px var(--ink);
+    }
 
-        body::-webkit-scrollbar-thumb {
-            background: #66b0ff;
-            border-radius: 4px;
-            border: 2px solid #fafdff;
-        }
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--blue-dark);
+      outline-offset: 2px;
+    }
 
-        body::-webkit-scrollbar-thumb:hover {
-            background: #587cd0;
-        }
+    /* ---- toolbar ---- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 10px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
 
-        main {
-            max-width: 900px;
-            margin: 0 auto;
-        }
+    .toolbar input[type="search"], .toolbar select {
+      padding: 6px 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+    }
+    .toolbar input[type="search"] { flex: 1; min-width: 140px; }
+    .toolbar .count { margin-left: auto; font-size: 12px; }
 
-        h1 {
-            margin: 0 0 10px;
-            text-align: center;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 45px;
-            background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 0.1px #04072c;
-        }
+    .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .chk input { width: 15px; height: 15px; }
 
-        input:focus-visible,
-        select:focus-visible,
-        button:focus-visible,
-        a:focus-visible {
-            outline: 3px solid #587cd0;
-            outline-offset: 2px;
-        }
+    .rand {
+      padding: 1px 12px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .rand:hover { background: var(--blue); }
 
- 
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 16px;
-            padding: 10px;
-            background: #fafdff;
-            border: 3px solid #66b0ff;
-            border-radius: 10px;
-        }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-basis: 100%;
+    }
 
-        .toolbar input[type="search"],
-        .toolbar select {
-            padding: 6px 8px;
-            font: inherit;
-            color: #04072c;
-            background: #fff;
-            border: 2px solid #66b0ff;
-            border-radius: 6px;
-        }
+    .chip {
+      padding: 1px 10px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--sky); }
+    .chip[aria-pressed="true"] { background: var(--blue); }
 
-        .toolbar input[type="search"] {
-            flex: 1;
-            min-width: 140px;
-        }
+    /* ---- grid ---- */
+    .month { margin-bottom: 20px; }
 
-        .toolbar .count {
-            margin-left: auto;
-            font-size: 12px;
-        }
+    .month h2 {
+      display: inline-block;
+      margin: 0 0 10px;
+      padding: 0 14px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      font-weight: normal;
+      background: var(--paper);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+    }
 
-        .chk {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-        }
+    .feat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .feat-row .tile img { aspect-ratio: 4 / 3; }
 
-        .chk input {
-            width: 15px;
-            height: 15px;
-        }
+    .foot { margin: 20px 0 0; text-align: center; }
+    .foot a {
+      display: inline-block;
+      padding: 2px 14px 3px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--paper);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+    }
+    .foot a:hover { background: var(--sky); }
 
-        .rand {
-            padding: 1px 12px 3px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 20px;
-            color: #04072c;
-            background: #c2e6ff;
-            border: 2px solid #66b0ff;
-            border-radius: 999px;
-            cursor: pointer;
-        }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
 
-        .rand:hover {
-            background: #66b0ff;
-        }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 6px 8px;
+      font: inherit;
+      color: var(--ink);
+      text-align: center;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tile:hover { background: var(--sky); }
 
-        .chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            flex-basis: 100%;
-        }
+    .tile img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: var(--sky);
+      border-radius: 4px;
+    }
 
-        .chip {
-            padding: 1px 10px 3px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 20px;
-            color: #04072c;
-            background: #fff;
-            border: 2px solid #66b0ff;
-            border-radius: 999px;
-            cursor: pointer;
-        }
+    .tile .t {
+      margin-top: 6px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tile .d { margin-top: 2px; font-size: 11px; }
 
-        .chip:hover {
-            background: #c2e6ff;
-        }
+    .message {
+      padding: 14px;
+      text-align: center;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
 
-        .chip[aria-pressed="true"] {
-            background: #66b0ff;
-        }
+    /* ---- viewer ---- */
+    dialog {
+      width: min(92vw, 760px);
+      max-height: 92vh;
+      padding: 0;
+      overflow: auto;
+      color: var(--ink);
+      background: var(--paper);
+      border: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+    dialog::backdrop { background: rgba(4, 7, 44, 0.65); }
 
+    .inner { padding: 12px; text-align: center; }
 
-        .month {
-            margin-bottom: 20px;
-        }
+    .inner img {
+      display: block;
+      max-width: 100%;
+      max-height: 65vh;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
 
-        .month h2 {
-            display: inline-block;
-            margin: 0 0 10px;
-            padding: 0 14px 3px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 26px;
-            font-weight: normal;
-            background: #fafdff;
-            border: 2px solid #66b0ff;
-            border-radius: 999px;
-        }
+    .inner h2 {
+      margin: 10px 0 0;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 32px;
+      font-weight: normal;
+      line-height: 1.1;
+    }
 
-        .feat-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 14px;
-        }
+    .inner .date { margin: 4px 0 0; font-size: 12px; }
 
-        .feat-row .tile img {
-            aspect-ratio: 4 / 3;
-        }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tags:empty { display: none; }
 
-        .foot {
-            margin: 20px 0 0;
-            text-align: center;
-        }
+    .tag {
+      padding: 0 10px 2px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tag:hover { background: var(--blue); }
 
-        .foot a {
-            display: inline-block;
-            padding: 2px 14px 3px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 20px;
-            color: #04072c;
-            text-decoration: none;
-            background: #fafdff;
-            border: 2px solid #66b0ff;
-            border-radius: 999px;
-        }
+    .inner .desc {
+      max-width: 60ch;
+      margin: 12px auto 0;
+      text-align: left;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 
-        .foot a:hover {
-            background: #c2e6ff;
-        }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .links a, .links button {
+      padding: 0;
+      font: inherit;
+      color: var(--blue-dark);
+      text-decoration: underline;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 14px;
-        }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
 
-        .tile {
-            display: flex;
-            flex-direction: column;
-            padding: 6px 6px 8px;
-            font: inherit;
-            color: #04072c;
-            text-align: center;
-            background: #fafdff;
-            border: 3px solid #66b0ff;
-            border-radius: 10px;
-            cursor: pointer;
-        }
+    .controls .pos { min-width: 70px; font-size: 12px; }
 
-        .tile:hover {
-            background: #c2e6ff;
-        }
-
-        .tile img {
-            display: block;
-            width: 100%;
-            aspect-ratio: 1;
-            object-fit: cover;
-            background: #c2e6ff;
-            border-radius: 4px;
-        }
-
-        .tile .t {
-            margin-top: 6px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 22px;
-            line-height: 1.1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .tile .d {
-            margin-top: 2px;
-            font-size: 11px;
-        }
-
-        .message {
-            padding: 14px;
-            text-align: center;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 22px;
-            background: #fafdff;
-            border: 3px solid #66b0ff;
-            border-radius: 10px;
-        }
-
-
-        dialog {
-            width: min(92vw, 760px);
-            max-height: 92vh;
-            padding: 0;
-            overflow: auto;
-            color: #04072c;
-            background: #fafdff;
-            border: 3px solid #66b0ff;
-            border-radius: 10px;
-        }
-
-        dialog::backdrop {
-            background: rgba(4, 7, 44, 0.65);
-        }
-
-        .inner {
-            padding: 12px;
-            text-align: center;
-        }
-
-        .inner img {
-            display: block;
-            max-width: 100%;
-            max-height: 65vh;
-            margin: 0 auto;
-            border-radius: 4px;
-        }
-
-        .inner h2 {
-            margin: 10px 0 0;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 32px;
-            font-weight: normal;
-            line-height: 1.1;
-        }
-
-        .inner .date {
-            margin: 4px 0 0;
-            font-size: 12px;
-        }
-
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 10px;
-        }
-
-        .tags:empty {
-            display: none;
-        }
-
-        .tag {
-            padding: 0 10px 2px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 18px;
-            color: #04072c;
-            background: #c2e6ff;
-            border: 2px solid #66b0ff;
-            border-radius: 999px;
-            cursor: pointer;
-        }
-
-        .tag:hover {
-            background: #66b0ff;
-        }
-
-        .inner .desc {
-            max-width: 60ch;
-            margin: 12px auto 0;
-            text-align: left;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .links {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 16px;
-            margin-top: 12px;
-            font-size: 12px;
-        }
-
-        .links a,
-        .links button {
-            padding: 0;
-            font: inherit;
-            color: #587cd0;
-            text-decoration: underline;
-            background: none;
-            border: 0;
-            cursor: pointer;
-        }
-
-        .controls {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        .controls .pos {
-            min-width: 70px;
-            font-size: 12px;
-        }
-
-        button.ctl {
-            min-width: 38px;
-            height: 32px;
-            padding: 0 10px;
-            font-family: "Jersey 10", sans-serif;
-            font-size: 22px;
-            line-height: 1;
-            color: #04072c;
-            background: #c2e6ff;
-            border: 2px solid #66b0ff;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        button.ctl:hover:not(:disabled) {
-            background: #66b0ff;
-        }
-
-        button.ctl:disabled {
-            opacity: 0.4;
-            cursor: default;
-        }
-    </style>
+    button.ctl {
+      min-width: 38px;
+      height: 32px;
+      padding: 0 10px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.ctl:hover:not(:disabled) { background: var(--blue); }
+    button.ctl:disabled { opacity: 0.4; cursor: default; }
+  </style>
 </head>
-
 <body>
-    <main>
-        <h1>GALLERY</h1>
+<main>
+  <h1>GALLERY</h1>
 
-        <div class="toolbar">
-            <input type="search" id="search" placeholder="Search" aria-label="Search art">
-            <select id="sort" aria-label="Sort order">
-                <option value="new">Newest first</option>
-                <option value="old">Oldest first</option>
-                <option value="az">Title A to Z</option>
-            </select>
-            <select id="year" aria-label="Filter by year" hidden>
-                <option value="">All years</option>
-            </select>
-            <label class="chk"><input type="checkbox" id="group" checked> Group by month</label>
-            <button type="button" class="rand" id="random">Random piece</button>
-            <span class="count" id="count" aria-live="polite"></span>
-            <div class="chips" id="chips" role="group" aria-label="Filter by tag" hidden></div>
-        </div>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search titles, descriptions and tags" aria-label="Search art">
+    <select id="sort" aria-label="Sort order">
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="az">Title A to Z</option>
+    </select>
+    <select id="year" aria-label="Filter by year" hidden>
+      <option value="">All years</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="group" checked> Group by month</label>
+    <button type="button" class="rand" id="random">Random piece</button>
+    <span class="count" id="count" aria-live="polite"></span>
+    <div class="chips" id="chips" role="group" aria-label="Filter by tag" hidden></div>
+  </div>
 
-        <section class="month" id="featured" hidden>
-            <h2>Latest</h2>
-            <div class="feat-row" id="feat-row"></div>
-        </section>
+  <section class="month" id="featured" hidden>
+    <h2>Latest</h2>
+    <div class="feat-row" id="feat-row"></div>
+  </section>
 
-        <div id="grid">
-            <div class="message">Loading art...</div>
-        </div>
+  <div id="grid"><div class="message">Loading art...</div></div>
 
-       
-    </main>
+  <p class="foot" id="foot" hidden><a href="rss.xml">RSS feed</a></p>
+</main>
 
-    <dialog id="viewer" aria-label="Artwork viewer">
-        <div class="inner">
-            <img id="v-img" alt="">
-            <h2 id="v-title"></h2>
-            <p class="date" id="v-date"></p>
-            <div class="tags" id="v-tags"></div>
-            <p class="desc" id="v-desc"></p>
-          
-            <div class="controls">
-                <button type="button" class="ctl" id="v-prev" aria-label="Previous piece">‹</button>
-                <span class="pos" id="v-pos"></span>
-                <button type="button" class="ctl" id="v-next" aria-label="Next piece">›</button>
-                <button type="button" class="ctl" id="v-close" aria-label="Close">✕</button>
-            </div>
-        </div>
-    </dialog>
+<dialog id="viewer" aria-label="Artwork viewer">
+  <div class="inner">
+    <img id="v-img" alt="">
+    <h2 id="v-title"></h2>
+    <p class="date" id="v-date"></p>
+    <div class="tags" id="v-tags"></div>
+    <p class="desc" id="v-desc"></p>
+    <div class="links">
+      <a id="v-full" href="#" target="_blank" rel="noopener">Open full size</a>
+      <button type="button" id="v-copy">Copy link</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="ctl" id="v-prev" aria-label="Previous piece">‹</button>
+      <span class="pos" id="v-pos"></span>
+      <button type="button" class="ctl" id="v-next" aria-label="Next piece">›</button>
+      <button type="button" class="ctl" id="v-close" aria-label="Close">✕</button>
+    </div>
+  </div>
+</dialog>
 
-   
 <script>
   // ---------- SETTINGS ----------
   const CONFIG = {
