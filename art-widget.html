@@ -158,22 +158,22 @@
   <div id="widget">Loading latest art...</div>
 
 <script>
-    // ---------- SETTINGS ----------
+ 
     const CONFIG = {
-      dataUrl: 'art.json',   // your list of art (see art.json)
-      showArrows: true,      // let viewers flip back through older pieces
-      newBadgeDays: 2,       // show a "New!" sticker on pieces this recent (0 = never)
+      dataUrl: 'art.json',  
+      showArrows: true,      
+      newBadgeDays: 2,      
      
 
-    // Optional backup if art.json can't load (same format as art.json).
+
     const INLINE_ART = [];
-    // ------------------------------
+
 
     const widget = document.getElementById('widget');
     let pieces = [];
     let index = 0;
 
-    // "2026-12-01" is read as a local date so it never shifts a day with time zones.
+
     function parseDate(str) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
       return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str);
@@ -183,10 +183,9 @@
       return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     }
 
-    // Matches the link ids the gallery uses: the image filename without its extension.
     const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
 
-    // Address of a piece inside the gallery (only when galleryUrl is set).
+ 
     const galleryLink = p => CONFIG.galleryUrl.split('#')[0] + '#' + encodeURIComponent(idOf(p));
 
     function showMessage(text) {
@@ -209,8 +208,7 @@
 
       const link = document.createElement('a');
       link.className = 'art-link';
-      // With a gallery set up, clicking the art opens that piece in the gallery.
-      // Otherwise it falls back to your custom link, or the plain image.
+     
       link.href = CONFIG.galleryUrl ? galleryLink(item) : (item.link || item.image);
       link.target = '_blank';
       link.rel = 'noopener';
