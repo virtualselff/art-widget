@@ -1,311 +1,292 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Latest Art Widget</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Mono:wght@400;700&display=swap');
+    <!-- FAVICON -->
+    <link rel="shortcut icon" href="https://e0nbreak.com/images/essentials/favicon.png">
+    <!-- END FAVICON -->
+    <meta charset="utf-8" />
+    <meta name="author" content="E0NBREAK" />
+    <title>Latest Art Widget</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://e0nbreak.com/style.css">
+    <style>
+        html {
 
-    :root {
-      --ink: #04072c;
-      --paper: #fafdff;
-      --blue: #66b0ff;
-      --blue-dark: #587cd0;
-      --sky: #c2e6ff;
-    }
+            background: transparent;
+        }
 
-    html {
-      scrollbar-width: thin;
-      scrollbar-color: var(--blue) var(--paper);
-    }
+        .rainbowheader {
+            margin: 0 0 8px;
+            background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+            font-size: 45px;
+            -webkit-text-stroke: 0.1px #04072c;
+        }
 
-    body {
-      margin: 0;
-      padding: 4px 12px 16px;
-      text-align: center;
-      font-family: "Jersey 10", sans-serif;
-      color: var(--ink);
-      background: transparent;
-      overflow: auto;
-    }
+        .art {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 8px 8px 10px;
+            background: #fafdff;
+            border: 3px solid #66b0ff;
+            border-radius: 10px;
+        }
 
-    body::-webkit-scrollbar { width: 15px; height: 15px; }
-    body::-webkit-scrollbar-track { background: var(--paper); border-radius: 4px; }
-    body::-webkit-scrollbar-thumb {
-      background: var(--blue);
-      border-radius: 4px;
-      border: 2px solid var(--paper);
-    }
-    body::-webkit-scrollbar-thumb:hover { background: var(--blue-dark); }
-    body::-webkit-scrollbar-thumb:active { background: var(--sky); }
+        .art a.art-link {
+            display: block;
+        }
 
-    .rainbowheader {
-      margin: 0 0 8px;
-      background: linear-gradient(to right, #f393fe, #ce93ff, #909cff, #8fd4ff, #90ffef, #93ff92, #e0fe93, #fde091, #ffba91, #ff939c, #fe92dc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: bold;
-      font-size: 45px;
-      -webkit-text-stroke: 0.1px var(--ink);
-    }
+        .art img {
+            display: block;
+            max-width: 100%;
+            max-height: 70vh;
+            margin: 0 auto;
+            border-radius: 4px;
+        }
 
-    .piece {
-      position: relative;
-      display: inline-block;
-      max-width: 100%;
-      box-sizing: border-box;
-      padding: 8px 8px 10px;
-      background: var(--paper);
-      border: 3px solid var(--blue);
-      border-radius: 10px;
-    }
+        .badge {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            padding: 1px 9px 3px;
+            background: #33ccff;
+            color: #fafdff;
+            border: 2px solid #fafdff;
+            border-radius: 999px;
+            font-size: 22px;
+            line-height: 1.1;
+            transform: rotate(-8deg);
+        }
 
-    .piece a.art-link { display: block; }
+        .title {
+            margin: 8px 0 0;
+            font-size: 22px;
+            line-height: 1.1;
+        }
 
-    .piece img {
-      display: block;
-      max-width: 100%;
-      max-height: 70vh;
-      margin: 0 auto;
-      border-radius: 4px;
-    }
+        .date {
+            margin: 4px 0 0;
+            font-size: 12px;
+        }
 
-    .badge {
-      position: absolute;
-      top: -10px;
-      left: -10px;
-      padding: 1px 9px 3px;
-      background: #33ccff;
-      color: var(--paper);
-      border: 2px solid var(--paper);
-      border-radius: 999px;
-      font-size: 22px;
-      line-height: 1.1;
-      transform: rotate(-8deg);
-    }
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
 
-    .title {
-      margin: 8px 0 0;
-      font-size: 22px;
-      line-height: 1.1;
-    }
+        .nav button {
+            width: 34px;
+            height: 30px;
+            font-family: inherit;
+            font-size: 22px;
+            line-height: 1;
+            color: #04072c;
+            background: #c2e6ff;
+            border: 2px solid #66b0ff;
+            border-radius: 6px;
+            cursor: pointer;
+        }
 
-    .date {
-      margin: 4px 0 0;
-      font-family: "Jersey 10", sans-serif !important;
-      font-size: 12px;
-    }
+        .nav button:hover:not(:disabled) {
+            background: #66b0ff;
+        }
 
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 8px;
-    }
+        .nav button:focus-visible {
+            outline: 3px solid #587cd0;
+            outline-offset: 2px;
+        }
 
-    .nav button {
-      width: 34px;
-      height: 30px;
-      font-family: inherit;
-      font-size: 22px;
-      line-height: 1;
-      color: var(--ink);
-      background: var(--sky);
-      border: 2px solid var(--blue);
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .nav button:hover:not(:disabled) { background: var(--blue); }
-    .nav button:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
-    .nav button:disabled { opacity: 0.4; cursor: default; }
+        .nav button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
 
-    .count {
-      min-width: 60px;
-      font-family: "Jersey 10", sans-serif;
-      font-size: 12px;
-    }
-
-    
-    .gallery-link {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 2px 12px 4px;
-      font-size: 22px;
-      color: var(--ink);
-      text-decoration: none;
-      background: var(--paper);
-      border: 2px solid var(--blue);
-      border-radius: 999px;
-    }
-    .gallery-link:hover { background: var(--sky); }
-    .gallery-link:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+        .count {
+            min-width: 60px;
+            font-size: 12px;
+        }
 
 
-    .message {
-      padding: 12px;
-      background: var(--paper);
-      border: 3px solid var(--blue);
-      border-radius: 10px;
-      font-size: 22px;
-    }
-  </style>
+       
+
+
+        .message {
+            padding: 12px;
+            background: #fafdff;
+            border: 3px solid #66b0ff;
+            border-radius: 10px;
+            font-size: 22px;
+        }
+    </style>
 </head>
+
 <body>
-  <h1 class="rainbowheader">LATEST ART!</h1>
-  <div id="widget">Loading latest art...</div>
-
-<script>
- 
-    const CONFIG = {
-      dataUrl: 'art.json',  
-      showArrows: true,      
-      newBadgeDays: 2,      
-      galleryUrl: 'https://virtualselff.github.io/art-widget/gallery.html'        
-    };
-     
-
-
-    const INLINE_ART = [];
+    <h1 class="rainbowheader">LATEST ART!</h1>
+    <center>
+    <div id="widget">Loading latest art...</div>
+</center>
+    <script>
+        const CONFIG = {
+            dataUrl: 'art.json',
+            showArrows: true,
+            newBadgeDays: 2,
+            galleryUrl: 'https://virtualselff.github.io/art-widget/gallery.html'
+        };
 
 
-    const widget = document.getElementById('widget');
-    let pieces = [];
-    let index = 0;
+
+        const INLINE_ART = [];
 
 
-    function parseDate(str) {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
-      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str);
-    }
+        const widget = document.getElementById('widget');
+        let arts = [];
+        let index = 0;
 
-    function formatDate(d) {
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    }
 
-    const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
+        function parseDate(str) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+            return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str);
+        }
 
- 
-    const galleryLink = p => CONFIG.galleryUrl.split('#')[0] + '#' + encodeURIComponent(idOf(p));
+        function formatDate(d) {
+            return d.toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
 
-    function showMessage(text) {
-      widget.className = '';
-      widget.innerHTML = '';
-      const box = document.createElement('div');
-      box.className = 'message';
-      box.textContent = text;
-      widget.appendChild(box);
-    }
+        const idOf = p => p.image.split('/').pop().replace(/\.[^.]+$/, '');
 
-    function render() {
-      const item = pieces[index];
-      const date = parseDate(item.date);
 
-      widget.innerHTML = '';
+        const galleryLink = p => CONFIG.galleryUrl.split('#')[0] + '#' + encodeURIComponent(idOf(p));
 
-      const card = document.createElement('div');
-      card.className = 'piece';
+        function showMessage(text) {
+            widget.className = '';
+            widget.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'message';
+            box.textContent = text;
+            widget.appendChild(box);
+        }
 
-      const link = document.createElement('a');
-      link.className = 'art-link';
-     
-      link.href = CONFIG.galleryUrl ? galleryLink(item) : (item.link || item.image);
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.title = CONFIG.galleryUrl ? 'View in gallery' : 'View full size';
+        function render() {
+            const item = arts[index];
+            const date = parseDate(item.date);
 
-      const img = document.createElement('img');
-      img.src = item.image;
-      img.alt = item.alt || item.title;
-      img.onerror = () => showMessage('Couldn’t load “' + item.title + '”. Check that the image path in art.json is correct.');
-      link.appendChild(img);
-      card.appendChild(link);
+            widget.innerHTML = '';
 
-      const ageDays = (Date.now() - date.getTime()) / 86400000;
-      if (index === 0 && CONFIG.newBadgeDays > 0 && ageDays <= CONFIG.newBadgeDays) {
-        const badge = document.createElement('span');
-        badge.className = 'badge';
-        badge.textContent = 'New!';
-        card.appendChild(badge);
-      }
+            const card = document.createElement('div');
+            card.className = 'art';
 
-      const title = document.createElement('p');
-      title.className = 'title';
-      title.textContent = item.title;
-      card.appendChild(title);
+            const link = document.createElement('a');
+            link.className = 'art-link';
 
-      const when = document.createElement('p');
-      when.className = 'date';
-      when.textContent = 'Posted ' + formatDate(date);
-      card.appendChild(when);
+            link.href = CONFIG.galleryUrl ? galleryLink(item) : (item.link || item.image);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.title = CONFIG.galleryUrl ? 'View in gallery' : 'View full size';
 
-      widget.appendChild(card);
+            const img = document.createElement('img');
+            img.src = item.image;
+            img.alt = item.alt || item.title;
+            img.onerror = () => showMessage('Couldn’t load “' + item.title + '”. Check image path.');
+            link.appendChild(img);
+            card.appendChild(link);
 
-      if (CONFIG.showArrows && pieces.length > 1) {
-        const nav = document.createElement('div');
-        nav.className = 'nav';
+            const ageDays = (Date.now() - date.getTime()) / 86400000;
+            if (index === 0 && CONFIG.newBadgeDays > 0 && ageDays <= CONFIG.newBadgeDays) {
+                const badge = document.createElement('span');
+                badge.className = 'badge';
+                badge.textContent = 'New!';
+                card.appendChild(badge);
+            }
 
-        const newer = document.createElement('button');
-        newer.type = 'button';
-        newer.textContent = '‹';
-        newer.setAttribute('aria-label', 'Newer art');
-        newer.disabled = index === 0;
-        newer.onclick = () => { index--; render(); };
+            const title = document.createElement('p');
+            title.className = 'title';
+            title.textContent = item.title;
+            card.appendChild(title);
 
-        const count = document.createElement('span');
-        count.className = 'count';
-        count.textContent = (index + 1) + ' / ' + pieces.length;
+            const when = document.createElement('p');
+            when.className = 'date';
+            when.textContent = 'Posted ' + formatDate(date);
+            card.appendChild(when);
 
-        const older = document.createElement('button');
-        older.type = 'button';
-        older.textContent = '›';
-        older.setAttribute('aria-label', 'Older art');
-        older.disabled = index === pieces.length - 1;
-        older.onclick = () => { index++; render(); };
+            widget.appendChild(card);
 
-        nav.append(newer, count, older);
-        widget.appendChild(nav);
-      }
+            if (CONFIG.showArrows && arts.length > 1) {
+                const nav = document.createElement('div');
+                nav.className = 'nav';
 
-      if (CONFIG.galleryUrl) {
-        const more = document.createElement('a');
-        more.className = 'gallery-link';
-        more.href = galleryLink(item);
-        more.target = '_blank';
-        more.rel = 'noopener';
-        more.textContent = 'View in gallery';
-        widget.appendChild(more);
-      }
-    }
+                const newer = document.createElement('button');
+                newer.type = 'button';
+                newer.textContent = '‹';
+                newer.setAttribute('aria-label', 'Newer art');
+                newer.disabled = index === 0;
+                newer.onclick = () => {
+                    index--;
+                    render();
+                };
 
-    async function load() {
-      let data = null;
-      try {
-        const res = await fetch(CONFIG.dataUrl, { cache: 'no-cache' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        data = await res.json();
-      } catch (err) {
-        console.error('Could not load ' + CONFIG.dataUrl + ':', err);
-        data = INLINE_ART;
-      }
+                const count = document.createElement('span');
+                count.className = 'count';
+                count.textContent = (index + 1) + ' / ' + arts.length;
 
-      if (data && !Array.isArray(data)) data = data.art;
-      if (!Array.isArray(data)) data = [];
+                const older = document.createElement('button');
+                older.type = 'button';
+                older.textContent = '›';
+                older.setAttribute('aria-label', 'Older art');
+                older.disabled = index === arts.length - 1;
+                older.onclick = () => {
+                    index++;
+                    render();
+                };
 
-      pieces = data
-        .filter(p => p && p.image && p.title && p.date)
-        .sort((a, b) => parseDate(b.date) - parseDate(a.date));
+                nav.append(newer, count, older);
+                widget.appendChild(nav);
+            }
 
-      if (!pieces.length) {
-        showMessage('No art yet. Add a piece to art.json to get started.');
-        return;
-      }
-      render();
-    }
+          
+        }
 
-    load();
-  </script>
+        async function load() {
+            let data = null;
+            try {
+                const res = await fetch(CONFIG.dataUrl, {
+                    cache: 'no-cache'
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                data = await res.json();
+            } catch (err) {
+                console.error('Could not load ' + CONFIG.dataUrl + ':', err);
+                data = INLINE_ART;
+            }
+
+            if (data && !Array.isArray(data)) data = data.art;
+            if (!Array.isArray(data)) data = [];
+
+            arts = data
+                .filter(p => p && p.image && p.title && p.date)
+                .sort((a, b) => parseDate(b.date) - parseDate(a.date));
+
+            if (!arts.length) {
+                showMessage('No art.');
+                return;
+            }
+            render();
+        }
+
+        load();
+    </script>
 </body>
+
 </html>
